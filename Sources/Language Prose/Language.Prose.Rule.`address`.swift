@@ -7,8 +7,13 @@ extension Language.Prose.Rule {
             guard let words = Language.Prose.Address.words[document.language.description] else { return [] }
             let avoided = form == .informal ? words.formal : words.informal
             let kept = form == .informal ? words.informal : words.formal
-            return Language.Prose.Word.words(in: document.content).compactMap { word in
+            let idioms = Language.Prose.Address.idioms[document.language.description] ?? []
+            let all = Language.Prose.Word.words(in: document.content)
+            return all.indices.compactMap { index in
+                let word = all[index]
                 guard avoided.contains(word.text.lowercased()) else { return nil }
+                let next = all[(index + 1)...].prefix(2).map { $0.text.lowercased() }
+                if idioms.contains(next) { return nil }
                 if word.start > document.content.startIndex, document.content[document.content.index(before: word.start)] == "/" {
                     return nil
                 }

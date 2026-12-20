@@ -34,6 +34,12 @@ import Text
         #expect(findings.isEmpty)
     }
 
+    @Test func `a u in the idiom "waar je u tegen zegt" addresses nobody`() {
+        let findings = Language.Prose.Rule.address(.informal)
+            .findings(in: document("Een klim waar je u tegen zegt; daarna boekt u."), given: context)
+        #expect(findings.map(\.location.column.underlying) == [45])
+    }
+
     @Test func `a formal house finds je and jij`() {
         let findings = Language.Prose.Rule.address(.formal).findings(in: document("Jij fietst, u kijkt."), given: context)
         #expect(findings.count == 1)
