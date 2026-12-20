@@ -22,6 +22,9 @@ let package = Package(
         .package(url: "https://github.com/rule-codes/cardinal", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-639", branch: "main"),
         .package(url: "https://github.com/rule-codes/iso-8601", branch: "main"),
+        .package(url: "https://github.com/rule-codes/slug", branch: "main"),
+        .package(url: "https://github.com/rule-codes/unicode-cldr", branch: "main"),
+        .package(url: "https://github.com/rule-codes/ietf-bcp-47", branch: "main"),
     ],
     targets: [
         .target(
@@ -34,6 +37,9 @@ let package = Package(
                 .product(name: "Cardinal", package: "cardinal"),
                 .product(name: "ISO 639", package: "iso-639"),
                 .product(name: "ISO 8601", package: "iso-8601"),
+                .product(name: "Slug", package: "slug"),
+                .product(name: "Unicode CLDR", package: "unicode-cldr"),
+                .product(name: "IETF BCP 47", package: "ietf-bcp-47"),
             ]
         ),
         .testTarget(

@@ -1,16 +1,26 @@
+internal import IETF_BCP_47
 internal import ISO_8601
+internal import Unicode_CLDR
 
 extension Language.Prose {
     enum Month {}
 }
 
 extension Language.Prose.Month {
-    static let names: [Swift.String: Swift.Int] = [
-        "januari": 1, "februari": 2, "maart": 3, "april": 4, "mei": 5, "juni": 6,
-        "juli": 7, "augustus": 8, "september": 9, "oktober": 10, "november": 11, "december": 12,
-        "january": 1, "february": 2, "march": 3, "may": 5, "june": 6,
-        "july": 7, "august": 8, "october": 10,
-    ]
+    static let names: [Swift.String: Swift.Int] = {
+        var names: [Swift.String: Swift.Int] = [:]
+        for language in ["nl", "en"] {
+            do {
+                let months = Unicode.CLDR.months(.wide, in: try IETF.BCP.`47`.Tag(language))
+                for (index, month) in Unicode.CLDR.Month.allCases.enumerated() {
+                    names[months[month].lowercased()] = index + 1
+                }
+            } catch {
+                preconditionFailure("a built-in language tag is not valid")
+            }
+        }
+        return names
+    }()
 
     static func number(of name: Swift.String) -> Swift.Int? { names[name] }
 

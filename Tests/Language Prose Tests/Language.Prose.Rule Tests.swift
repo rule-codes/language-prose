@@ -74,3 +74,38 @@ import Text
         #expect(findings.map(\.severity) == [.error])
     }
 }
+
+@Suite struct `Language.Prose.Containment Tests` {
+    let source = "De fiets staat in de schuur. Wij fietsen morgen naar Utrecht, over de dijk."
+
+    @Test func `equal texts are contained`() {
+        let result = Language.Prose.Containment(whole: source, part: source)
+        #expect(result.contained)
+        #expect(result.share == 1)
+        #expect(result.missing == nil)
+    }
+
+    @Test func `other punctuation and case are contained`() {
+        let result = Language.Prose.Containment(
+            whole: source,
+            part: "de FIETS staat in de schuur!\n— Wij fietsen morgen naar “Utrecht”: over de dijk"
+        )
+        #expect(result.contained)
+    }
+
+    @Test func `a missing sentence is named by its first run`() {
+        let result = Language.Prose.Containment(
+            whole: "De fiets staat in de schuur.",
+            part: "De fiets staat in de schuur. Wij fietsen morgen naar Utrecht."
+        )
+        #expect(!result.contained)
+        #expect(result.missing == "wij fietsen morgen naar utrecht")
+        #expect(result.share == 6.0 / 11.0)
+    }
+
+    @Test func `an empty text is never contained`() {
+        #expect(!Language.Prose.Containment(whole: source, part: "").contained)
+        #expect(!Language.Prose.Containment(whole: "", part: "").contained)
+        #expect(!Language.Prose.Containment(whole: source, part: " … !").contained)
+    }
+}
