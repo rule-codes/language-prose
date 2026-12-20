@@ -9,6 +9,9 @@ extension Language.Prose.Rule {
             let kept = form == .informal ? words.informal : words.formal
             return Language.Prose.Word.words(in: document.content).compactMap { word in
                 guard avoided.contains(word.text.lowercased()) else { return nil }
+                if word.start > document.content.startIndex, document.content[document.content.index(before: word.start)] == "/" {
+                    return nil
+                }
                 return Diagnostic.Record(
                     location: document.location(of: word.start),
                     severity: .warning,

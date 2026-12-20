@@ -29,6 +29,11 @@ import Text
         #expect(findings.allSatisfy { $0.identifier == "address" })
     }
 
+    @Test func `a u after a slash is a unit, as in km/u, not the reader`() {
+        let findings = Language.Prose.Rule.address(.informal).findings(in: document("We fietsen 25 km/u."), given: context)
+        #expect(findings.isEmpty)
+    }
+
     @Test func `a formal house finds je and jij`() {
         let findings = Language.Prose.Rule.address(.formal).findings(in: document("Jij fietst, u kijkt."), given: context)
         #expect(findings.count == 1)
