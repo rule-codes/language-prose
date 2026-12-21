@@ -110,3 +110,11 @@ import Text
         #expect(!Language.Prose.Containment(whole: source, part: " … !").contained)
     }
 }
+
+extension `Language.Prose.Rule Tests` {
+    @Test func `each name reads as its rule, and a name of no rule reads as none`() {
+        #expect(Language.Prose.Rule.names.compactMap { Language.Prose.Rule(named: $0)?.id.rawValue } == ["address", "address", "passed date", "dead link"])
+        #expect(Language.Prose.Rule(named: "address-formal")?.findings(in: document("Fiets je mee?"), given: context).count == 1)
+        #expect(Language.Prose.Rule(named: "spelling") == nil)
+    }
+}
