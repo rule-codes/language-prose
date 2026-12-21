@@ -3,7 +3,7 @@ internal import Slug
 extension Language.Prose {
     public struct Containment: Sendable, Hashable {
         public let missing: Swift.String?
-        public let share: Swift.Double
+        public let share: Swift.Double?
         public let contained: Swift.Bool
 
         public init(whole: some Swift.StringProtocol, part: some Swift.StringProtocol) {
@@ -11,7 +11,7 @@ extension Language.Prose {
             let part = Self.words(of: part)
             guard !part.isEmpty else {
                 self.missing = nil
-                self.share = 0
+                self.share = nil
                 self.contained = false
                 return
             }

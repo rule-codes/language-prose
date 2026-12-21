@@ -103,7 +103,8 @@ import Text
         #expect(result.share == 6.0 / 11.0)
     }
 
-    @Test func `an empty text is never contained`() {
+    @Test func `an empty text is never contained and has no share`() {
+        #expect(Language.Prose.Containment(whole: source, part: " … !").share == nil)
         #expect(!Language.Prose.Containment(whole: source, part: "").contained)
         #expect(!Language.Prose.Containment(whole: "", part: "").contained)
         #expect(!Language.Prose.Containment(whole: source, part: " … !").contained)
