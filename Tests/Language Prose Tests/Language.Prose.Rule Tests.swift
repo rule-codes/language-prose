@@ -118,3 +118,18 @@ extension `Language.Prose.Rule Tests` {
         #expect(Language.Prose.Rule(named: "spelling") == nil)
     }
 }
+
+extension `Language.Prose.Rule Tests` {
+    @Test func `an informal house finds the formal Sie in a language with no idioms`() {
+        let german = Language.Prose.Document(name: "a", content: "Buchen Sie jetzt.", language: .de)
+        let findings = Language.Prose.Rule.address(.informal).findings(in: german, given: context)
+        #expect(findings.map(\.location.column.underlying) == [8])
+    }
+
+    @Test func `a dead link whose text is not in the content is reported at its start`() {
+        let links = [Language.Prose.Link(target: "https://example.org/gone", said: "de kaart")]
+        let findings = Language.Prose.Rule.links.findings(in: document("Zie de route.", links: links), given: context)
+        #expect(findings.map(\.location.line.underlying) == [1])
+        #expect(findings.map(\.location.column.underlying) == [1])
+    }
+}
