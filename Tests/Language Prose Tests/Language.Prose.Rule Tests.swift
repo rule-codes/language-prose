@@ -1,6 +1,6 @@
 import Diagnostic
 import ISO_639
-import ISO_8601
+import ISO_8601_1
 import Language_Prose
 import Source
 import Testing
@@ -11,7 +11,7 @@ import Text
 
     init() throws {
         context = Language.Prose.Context(
-            today: try ISO.`8601`.CalendarDate(year: 2026, month: 12, day: 20),
+            today: try ISO.`8601`.`1`.CalendarDate(year: 2026, month: 12, day: 20),
             unanswered: ["https://example.org/gone"]
         )
     }

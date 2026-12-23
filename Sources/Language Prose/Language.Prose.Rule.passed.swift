@@ -1,5 +1,5 @@
 internal import Diagnostic
-internal import ISO_8601
+internal import ISO_8601_1
 
 extension Language.Prose.Rule {
     public static let passed = Self(id: Language.Prose.Rule.ID("passed date"), severity: .warning) { document, context in
