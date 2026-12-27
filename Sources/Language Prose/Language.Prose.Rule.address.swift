@@ -18,23 +18,24 @@ extension Language.Prose.Rule {
             let avoided = form == .informal ? words.formal : words.informal
             let kept = form == .informal ? words.informal : words.formal
             let idioms = Language.Prose.Address.idioms[document.language.description] ?? []
-            let all = Language.Prose.Word.words(in: document.content)
-            return all.indices.compactMap { index in
-                let word = all[index]
-                guard avoided.contains(word.text.lowercased()) else { return nil }
-                let next = all[(index + 1)...].prefix(2).map { $0.text.lowercased() }
-                if idioms.contains(next) { return nil }
-                if word.start > document.content.startIndex, document.content[document.content.index(before: word.start)] == "/" {
-                    return nil
-                }
-                return Diagnostic.Record(
-                    location: document.location(of: word.start),
-                    severity: .warning,
-                    identifier: "address",
-                    message: "“\(word.text)” addresses the reader \(form == .informal ? "formally" : "informally"); "
-                        + "this house writes \(kept.sorted().joined(separator: ", "))"
+            var findings: [Diagnostic.Record] = []
+            var rest = Swift.ArraySlice(Language.Prose.Word.words(in: document.content))
+            while let word = rest.popFirst() {
+                guard avoided.contains(word.text.lowercased()),
+                    !idioms.contains(rest.prefix(2).map { $0.text.lowercased() }),
+                    document.content[..<word.start].last != "/"
+                else { continue }
+                findings.append(
+                    Diagnostic.Record(
+                        location: document.location(of: word.start),
+                        severity: .warning,
+                        identifier: "address",
+                        message: "“\(word.text)” addresses the reader \(form == .informal ? "formally" : "informally"); "
+                            + "this house writes \(kept.sorted().joined(separator: ", "))"
+                    )
                 )
             }
+            return findings
         }
     }
 }

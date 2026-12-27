@@ -133,3 +133,133 @@ extension `Language.Prose.Rule Tests` {
         #expect(findings.map(\.location.column.underlying) == [1])
     }
 }
+
+extension `Language.Prose.Rule Tests` {
+    func passed(_ content: Swift.String) -> [Swift.String] {
+        Language.Prose.Rule.passed.findings(in: document(content), given: context).map(\.message)
+    }
+
+    func columns(_ rule: Language.Prose.Rule, _ content: Swift.String) -> [Text.Line.Column] {
+        rule.findings(in: document(content), given: context).map(\.location.column)
+    }
+
+    @Test func `each form of address says what the house writes instead`() {
+        #expect(
+            Language.Prose.Rule.address(.informal).findings(in: document("Boekt Uw groep?"), given: context).map(\.message)
+                == ["“Uw” addresses the reader formally; this house writes je, jij, jou, jouw"]
+        )
+        #expect(
+            Language.Prose.Rule.address(.formal).findings(in: document("Neem jouw fiets."), given: context).map(\.message)
+                == ["“jouw” addresses the reader informally; this house writes u, uw"]
+        )
+    }
+
+    @Test func `the reader is found as the first and as the last word`() {
+        #expect(columns(.address(.informal), "u") == [1])
+        #expect(columns(.address(.informal), "u boekt u") == [1, 9])
+        #expect(columns(.address(.informal), "/u") == [])
+    }
+
+    @Test func `each form of the idiom "u tegen zeggen" addresses nobody`() {
+        #expect(columns(.address(.informal), "u tegen zeggen") == [])
+        #expect(columns(.address(.informal), "u tegen zei") == [])
+        #expect(columns(.address(.informal), "u tegen iemand") == [1])
+        #expect(columns(.address(.informal), "u tegen") == [1])
+    }
+
+    @Test func `dashes around a word are no part of it`() {
+        #expect(columns(.address(.informal), "--u–, - en –") == [3])
+        #expect(columns(.address(.informal), "u-bocht") == [])
+    }
+
+    @Test func `a date is behind today from the day after its last day`() {
+        #expect(passed("19 december 2026") == ["“19 december 2026” is behind today"])
+        #expect(passed("20 december 2026") == [])
+        #expect(passed("12–19 december 2026") == ["“12–19 december 2026” is behind today"])
+        #expect(passed("12-20 december 2026") == [])
+        #expect(passed("19 januari 2027") == [])
+        #expect(passed("21 december 2025") == ["“21 december 2025” is behind today"])
+    }
+
+    @Test func `a month is behind today from its last day on`() {
+        #expect(passed("november 2026") == ["“november 2026” is behind today"])
+        #expect(passed("december 2026") == [])
+        #expect(passed("januari 2027") == [])
+    }
+
+    @Test func `the months are read in Dutch and in English`() {
+        let dutch = [
+            "januari", "februari", "maart", "april", "mei", "juni",
+            "juli", "augustus", "september", "oktober", "november", "december",
+        ]
+        let english = [
+            "January", "February", "March", "April", "May", "June",
+            "July", "August", "September", "October", "November", "December",
+        ]
+        for names in [dutch, english] {
+            for (index, name) in names.enumerated() {
+                let isBehind = index < 11
+                #expect(passed("\(name) 2026") == (isBehind ? ["“\(name) 2026” is behind today"] : []))
+            }
+        }
+    }
+
+    @Test func `a number that is no day of a month is no part of the date`() {
+        #expect(passed("1 juni 2026") == ["“1 juni 2026” is behind today"])
+        #expect(passed("31 mei 2026") == ["“31 mei 2026” is behind today"])
+        #expect(passed("0 juni 2026") == ["“juni 2026” is behind today"])
+        #expect(passed("32 mei 2026") == ["“mei 2026” is behind today"])
+        #expect(passed("In juni 2026") == ["“juni 2026” is behind today"])
+    }
+
+    @Test func `a month without a year of four digits is no date`() {
+        #expect(passed("juni") == [])
+        #expect(passed("juni 26") == [])
+        #expect(passed("juni 02025") == [])
+        #expect(passed("juni volgend jaar") == [])
+        #expect(passed("dag 12 2025") == [])
+    }
+
+    @Test func `a passed date stands where its first word stands`() {
+        let findings = Language.Prose.Rule.passed.findings(in: document("Weg:\nop –12 juni 2026."), given: context)
+        #expect(findings.map(\.message) == ["“12 juni 2026” is behind today"])
+        #expect(findings.map(\.location.line.underlying) == [2])
+        #expect(findings.map(\.location.column.underlying) == [5])
+        #expect(findings.map(\.severity) == [.warning])
+        #expect(findings.map(\.identifier) == ["passed date"])
+    }
+
+    @Test func `a misspelling is found in any case, at its place`() {
+        let rule = Language.Prose.Rule.spelling(["Infomatie": "informatie"])
+        let findings = rule.findings(in: document("Alle INFOMATIE"), given: context)
+        #expect(findings.map(\.message) == ["“INFOMATIE” is written “informatie”"])
+        #expect(findings.map(\.location.column.underlying) == [6])
+        #expect(findings.map(\.severity) == [.warning])
+        #expect(findings.map(\.identifier) == ["spelling"])
+        #expect(rule.id.rawValue == "spelling")
+    }
+
+    @Test func `a dead link says its text and its target`() {
+        let links = [Language.Prose.Link(target: "https://example.org/gone", said: "de route")]
+        let findings = Language.Prose.Rule.links.findings(in: document("Zie de route.", links: links), given: context)
+        #expect(
+            findings.map(\.message)
+                == ["the link “de route” goes to https://example.org/gone, which answers no page"]
+        )
+        #expect(findings.map(\.identifier) == ["dead link"])
+    }
+}
+
+extension `Language.Prose.Containment Tests` {
+    @Test func `only the first of two missing runs is named, and both count in the share`() {
+        let result = Language.Prose.Containment(whole: "een twee drie", part: "een vier vijf twee zes")
+        #expect(result.missing == "vier vijf")
+        #expect(result.share == 2.0 / 5.0)
+        #expect(!result.contained)
+    }
+
+    @Test func `a missing first and a missing last word are named`() {
+        #expect(Language.Prose.Containment(whole: "een", part: "nul een").missing == "nul")
+        #expect(Language.Prose.Containment(whole: "een", part: "een 2").missing == "2")
+    }
+}

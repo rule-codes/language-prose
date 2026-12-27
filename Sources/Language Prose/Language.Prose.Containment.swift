@@ -16,23 +16,13 @@ extension Language.Prose {
                 return
             }
             let held = Swift.Set(whole)
-            var found = 0
-            var first: Swift.Range<Swift.Int>?
-            var index = 0
-            while index < part.count {
-                if held.contains(part[index]) {
-                    found += 1
-                    index += 1
-                    continue
-                }
-                var end = index + 1
-                while end < part.count, !held.contains(part[end]) { end += 1 }
-                if first == nil { first = index..<end }
-                index = end
-            }
-            self.missing = first.map { part[$0].joined(separator: " ") }
+            let found = part.count { held.contains($0) }
+            self.contained = found == part.count
             self.share = Swift.Double(found) / Swift.Double(part.count)
-            self.contained = first == nil
+            self.missing =
+                contained
+                ? nil
+                : part.drop { held.contains($0) }.prefix { !held.contains($0) }.joined(separator: " ")
         }
     }
 }

@@ -3,16 +3,19 @@ internal import ISO_8601_1
 
 extension Language.Prose.Rule {
     public static let passed = Self(id: Language.Prose.Rule.ID("passed date"), severity: .warning) { document, context in
-        let words = Language.Prose.Word.words(in: document.content)
         var findings: [Diagnostic.Record] = []
-        for (index, word) in words.enumerated() where index + 1 < words.count {
-            guard let month = Language.Prose.Month.number(of: word.text.lowercased()),
-                let year = Swift.Int(words[index + 1].text), words[index + 1].text.count == 4
+        var previous: Language.Prose.Word?
+        var current: Language.Prose.Word?
+        for next in Language.Prose.Word.words(in: document.content) {
+            defer { (previous, current) = (current, next) }
+            guard let word = current,
+                let month = Language.Prose.Month.number(of: word.text.lowercased()),
+                let year = Swift.Int(next.text), next.text.count == 4
             else { continue }
-            let day = index > 0 ? Language.Prose.Month.lastDay(of: words[index - 1].text) : nil
-            let start = day == nil ? word.start : words[index - 1].start
+            let day = previous.flatMap { Language.Prose.Month.lastDay(of: $0.text) }
             guard Language.Prose.Month.passed(year: year, month: month, day: day, today: context.today) else { continue }
-            let end = words[index + 1].text.endIndex
+            let start = (day == nil ? nil : previous)?.start ?? word.start
+            let end = next.text.endIndex
             findings.append(
                 Diagnostic.Record(
                     location: document.location(of: start),

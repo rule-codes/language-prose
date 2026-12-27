@@ -30,7 +30,8 @@ extension Language.Prose.Document {
         var column: Swift.UInt = 1
         var cursor = content.startIndex
         while cursor < index, cursor < content.endIndex {
-            if content[cursor] == "\n" {
+            let character = content[cursor]
+            if character == "\n" || character == "\r\n" {
                 line += 1
                 column = 1
             } else {

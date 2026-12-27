@@ -9,14 +9,10 @@ extension Language.Prose {
 extension Language.Prose.Month {
     static let names: [Swift.String: Swift.Int] = {
         var names: [Swift.String: Swift.Int] = [:]
-        for language in ["nl", "en"] {
-            do {
-                let months = Unicode.CLDR.months(.wide, in: try IETF.BCP.`47`.Tag(language))
-                for (index, month) in Unicode.CLDR.Month.allCases.enumerated() {
-                    names[months[month].lowercased()] = index + 1
-                }
-            } catch {
-                preconditionFailure("a built-in language tag is not valid")
+        for language in [IETF.BCP.`47`.Tag.nl, .en] {
+            let months = Unicode.CLDR.months(.wide, in: language)
+            for (number, month) in zip(1...12, Unicode.CLDR.Month.allCases) {
+                names[months[month].lowercased()] = number
             }
         }
         return names

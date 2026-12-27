@@ -1,0 +1,30 @@
+[
+  {
+    "place": "Sources/Language Prose/Language.Prose.Document.swift location arithmetic",
+    "digest": "79c1bfad76228610-ef7eaf3798b52bbc",
+    "claim": "safe",
+    "reason": "column starts at 1 and grows by 1 only in a pass of the while loop that also moves cursor one character on, and the loop ends at content.endIndex. So it is at most one more than the number of characters of content, each of which takes at least a byte of memory: far below UInt.max.",
+    "writer": 9953
+  },
+  {
+    "place": "Sources/Language Prose/Language.Prose.Rule.address.swift made index",
+    "digest": "38ab2bdf6436fced-52159a572c90c3a3",
+    "claim": "safe",
+    "reason": "word comes from Word.words(in: document.content), which splits that same string and only drops characters from the ends of each part (trimmed). start is the startIndex of such a part, so it is an index of document.content, at most its endIndex.",
+    "writer": 9953
+  },
+  {
+    "place": "Sources/Language Prose/Language.Prose.Rule.passed.swift index",
+    "digest": "42ca08fe6d3f6d8d-c6b3f176ab80b8d6",
+    "claim": "safe",
+    "reason": "start is the startIndex of current or previous and end the endIndex of next. All three come from Word.words(in: document.content), which splits that same string and only drops characters from the ends of each part (trimmed), so both are indices of document.content.",
+    "writer": 9953
+  },
+  {
+    "place": "Sources/Language Prose/Language.Prose.Rule.passed.swift range",
+    "digest": "a235f452aba92e5b-c6b3f176ab80b8d6",
+    "claim": "safe",
+    "reason": "The loop reads the words in the order Word.words(in:) gives them, which is that of split: previous stands before current and current before next. start is the startIndex of previous or current and end the endIndex of next, so start is below end.",
+    "writer": 9953
+  }
+]
